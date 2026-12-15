@@ -1,15 +1,18 @@
 const { test, expect } = require('@playwright/test');
 const {
   button,
+  chooseCard,
   chooseDelivery,
-  deliveryCity,
+  fillAddressWithoutCity,
   fillCardDetails,
+  openCheckout,
   openDelivery,
   openOrderReview,
   placeOrder,
   product,
   registerAndLogIn,
   rowWith,
+  saveAndChooseAddress,
   testCardNumber,
   textbox,
 } = require('./shop-ui');
@@ -32,7 +35,7 @@ test.describe('Процесс оформления', () => {
     await openOrderReview(page);
 
     await expect(rowWith(page, product)).toContainText('1.99¤');
-    await expect(page.getByText(deliveryCity, { exact: false })).toBeVisible();
+    await expect(page.getByText(/^1 Example Street, Sample City,/)).toBeVisible();
     await expect(page.getByText('Card ending in 1111', { exact: true })).toBeVisible();
     await expect(page.getByRole('row', { name: /^Items 1\.99¤$/ })).toBeVisible();
     await expect(page.getByRole('row', { name: /^Delivery 0\.99¤$/ })).toBeVisible();
@@ -70,5 +73,26 @@ test.describe('Процесс оформления', () => {
 
     await chooseDelivery(page, 'Standard Delivery');
     await expect(button(page, 'Pay 1.99¤')).toBeVisible();
+  });
+
+  test('CHK-05. Сохранение адреса требует города, а переход требует выбора адреса', async ({ page }) => {
+    await openCheckout(page);
+    await expect(button(page, 'Continue')).toBeDisabled();
+    await fillAddressWithoutCity(page);
+    await expect(button(page, 'Submit')).toBeDisabled();
+
+    await saveAndChooseAddress(page);
+    await expect(page.getByText(/^1 Example Street, Sample City,/)).toBeVisible();
+  });
+
+  test('CHK-06. Пустой кошелёк не позволяет оплатить заказ, выбранная карта позволяет продолжить', async ({ page }) => {
+    await openDelivery(page);
+    await chooseDelivery(page, 'Standard Delivery');
+    await expect(page.getByText('Wallet Balance 0.00', { exact: true })).toBeVisible();
+    await expect(button(page, 'Pay 1.99¤')).toBeDisabled();
+    await expect(button(page, 'Proceed to review')).toBeDisabled();
+
+    await chooseCard(page);
+    await expect(button(page, 'Proceed to review')).toBeEnabled();
   });
 });

@@ -29,8 +29,15 @@ async function registerCustomer(page) {
   await textbox(page, 'Email address field').fill(email);
   await textbox(page, 'Field for the password').fill(password);
   await textbox(page, 'Field to confirm the password').fill(password);
-  await page.getByRole('combobox', { name: 'Selection list for the security question' }).click();
-  await page.getByRole('option', { name: 'Your favorite book?' }).click();
+  const question = page.getByRole('combobox', { name: 'Selection list for the security question' });
+  const option = page.getByRole('option', { name: 'Your favorite book?' });
+  await expect(async () => {
+    if (await question.getAttribute('aria-expanded') !== 'true') {
+      await question.click({ timeout: 1000 });
+    }
+    await expect(option).toBeVisible({ timeout: 1000 });
+  }).toPass({ timeout: 10000 });
+  await option.click();
   await textbox(page, 'Field for the answer to the security question').fill('Workshop Sample');
   await button(page, 'Button to complete the registration').click();
   await expect(page.getByRole('heading', { name: 'Login' })).toBeVisible();
@@ -71,20 +78,28 @@ async function openCheckout(page) {
   await expect(page.getByRole('heading', { name: 'Select an address' })).toBeVisible();
 }
 
-async function openDelivery(page) {
-  await openCheckout(page);
+async function fillAddressWithoutCity(page) {
   await button(page, 'Add New Address').click();
   await textbox(page, 'Name').fill(recipient);
   await textbox(page, 'Country').fill('United States');
   await page.getByRole('spinbutton', { name: 'Mobile Number' }).fill('2025550147');
   await textbox(page, 'ZIP Code').fill('00000');
   await textbox(page, 'Address').fill('1 Example Street');
+}
+
+async function saveAndChooseAddress(page) {
   await textbox(page, 'City').fill(deliveryCity);
   await button(page, 'Submit').click();
 
   await rowWith(page, deliveryCity).getByRole('radio').check();
   await button(page, 'Continue').click();
   await expect(page.getByRole('heading', { name: 'Choose a delivery speed' })).toBeVisible();
+}
+
+async function openDelivery(page) {
+  await openCheckout(page);
+  await fillAddressWithoutCity(page);
+  await saveAndChooseAddress(page);
 }
 
 async function chooseDelivery(page, method) {
@@ -110,7 +125,9 @@ async function chooseCard(page) {
   const savedCard = rowWith(page, /1111.*Workshop Tester/);
   await expect(savedCard).toBeVisible();
   await addCardButton(page).click();
-  await savedCard.getByRole('radio').check();
+  const card = savedCard.getByRole('radio');
+  await card.check();
+  await expect(card).toBeChecked();
 }
 
 async function openOrderReview(page) {
@@ -136,10 +153,12 @@ async function placeOrder(page) {
 }
 
 module.exports = {
+  chooseCard,
   addProduct,
   button,
   chooseDelivery,
   deliveryCity,
+  fillAddressWithoutCity,
   fillCardDetails,
   logIn,
   openBasket,
@@ -152,6 +171,7 @@ module.exports = {
   registerAndLogIn,
   registerCustomer,
   rowWith,
+  saveAndChooseAddress,
   testCardNumber,
   textbox,
 };
