@@ -1,0 +1,48 @@
+{
+  "command": "npm run test:twice",
+  "node": "v22.20.0",
+  "os": "win32 10.0.26300 x64",
+  "playwright": "1.65.1",
+  "chromium": "159.0.8154.6",
+  "target": "http://127.0.0.1:3109",
+  "results": [
+    {
+      "number": 1,
+      "exitCode": 1,
+      "startTime": "2026-12-15T12:36:41.337Z",
+      "duration": 66091.018,
+      "expected": 17,
+      "skipped": 0,
+      "unexpected": 1,
+      "flaky": 0,
+      "failures": [
+        {
+          "title": "BUG-01. Подтверждение заказа корректно показывает доставку за один день",
+          "errors": [
+            "Error: expect(locator).toHaveText(expected) failed\n\nLocator:  getByText(/^Your order will be delivered in /)\nExpected: \"Your order will be delivered in 1 day.\"\nReceived: \"Your order will be delivered in 1 days.\"\nTimeout:  5000ms\n\nCall log:\n  - Expect \"toHaveText\" getByText(/^Your order will be delivered in /) with timeout 5000ms\n  - waiting for getByText(/^Your order will be delivered in /)\n    13 × locator resolved to <div translate=\"\" class=\"confirmation\" _ngcontent-ng-c3755580392=\"\">Your order will be delivered in 1 days.</div>\n       - unexpected value \"Your order will be delivered in 1 days.\"\n\n\n  10 |       await test.step('Проверить формулировку срока доставки', async () => {\n  11 |         const deliveryMessage = page.getByText(/^Your order will be delivered in /);\n> 12 |         await expect(deliveryMessage).toHaveText('Your order will be delivered in 1 day.');\n     |                                       ^\n  13 |       });\n  14 |     });\n  15 | });\n    at tests\\known-issue.spec.js:12:39\n    at tests\\known-issue.spec.js:10:7"
+          ]
+        }
+      ],
+      "runnerErrors": []
+    },
+    {
+      "number": 2,
+      "exitCode": 1,
+      "startTime": "2026-12-15T12:37:48.285Z",
+      "duration": 58061.574,
+      "expected": 17,
+      "skipped": 0,
+      "unexpected": 1,
+      "flaky": 0,
+      "failures": [
+        {
+          "title": "BUG-01. Подтверждение заказа корректно показывает доставку за один день",
+          "errors": [
+            "Error: expect(locator).toHaveText(expected) failed\n\nLocator:  getByText(/^Your order will be delivered in /)\nExpected: \"Your order will be delivered in 1 day.\"\nReceived: \"Your order will be delivered in 1 days.\"\nTimeout:  5000ms\n\nCall log:\n  - Expect \"toHaveText\" getByText(/^Your order will be delivered in /) with timeout 5000ms\n  - waiting for getByText(/^Your order will be delivered in /)\n    14 × locator resolved to <div translate=\"\" class=\"confirmation\" _ngcontent-ng-c3755580392=\"\">Your order will be delivered in 1 days.</div>\n       - unexpected value \"Your order will be delivered in 1 days.\"\n\n\n  10 |       await test.step('Проверить формулировку срока доставки', async () => {\n  11 |         const deliveryMessage = page.getByText(/^Your order will be delivered in /);\n> 12 |         await expect(deliveryMessage).toHaveText('Your order will be delivered in 1 day.');\n     |                                       ^\n  13 |       });\n  14 |     });\n  15 | });\n    at tests\\known-issue.spec.js:12:39\n    at tests\\known-issue.spec.js:10:7"
+          ]
+        }
+      ],
+      "runnerErrors": []
+    }
+  ]
+}
